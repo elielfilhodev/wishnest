@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ProductPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum ProductStatus {
+  WANTED
+  PURCHASED
+  ARCHIVED
+}
+
+model Folder {
+  id            String    @id @default(cuid())
+  title         String
+  description   String?
+  coverImageUrl String?
+  createdBy     String
+  products      Product[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Product {
+  id            String          @id @default(cuid())
+  folderId      String
+  folder        Folder          @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  name          String
+  description   String
+  productUrl    String
+  coverImageUrl String?
+  price         Decimal?        @db.Decimal(10, 2)
+  priority      ProductPriority?
+  status        ProductStatus   @default(WANTED)
+  createdBy     String
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@index([folderId])
+}
